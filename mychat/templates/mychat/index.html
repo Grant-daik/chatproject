@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple WebSocket Chat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 30px auto;
+            background: #f4f4f4;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        #usernameInput, #messageInput {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            box-sizing: border-box;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        #send {
+            width: 100%;
+            padding: 10px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #send:hover {
+            background-color: #0b7dda;
+        }
+
+        #messages {
+            margin: 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .message-box {
+            background: #e1f5fe;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .message-box strong {
+            color: #0277bd;
+        }
+
+        .timestamp {
+            font-size: 0.85em;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <h1>Simple Peer to Peer Chat</h1>
+
+    <input type="text" id="usernameInput" placeholder="Your name">
+    <br><br>
+
+    <div id="messages"></div>
+    <input type="text" id="messageInput" placeholder="Type a message">
+    <button id="send">Send</button>
+
+    <script>
+        const chatSocket = new WebSocket("ws://" + window.location.host + "/ws/chat/");
+
+        chatSocket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            const messages = document.getElementById('messages');
+            messages.innerHTML += `<p><strong>${data.username}</strong> [${data.timestamp}]: ${data.message}</p>`;
+        };
+
+        chatSocket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            const messages = document.getElementById('messages');
+            messages.innerHTML += `
+            <div class="message-box">
+                <p><strong>${data.username}</strong> <span class="timestamp">[${data.timestamp}]</span></p>
+                <p>${data.message}</p>
+            </div>
+        `   ;
+            messages.scrollTop = messages.scrollHeight;
+        };
+
+
+        chatSocket.onclose = function(e) {
+            console.error('Chat socket closed unexpectedly');
+        };
+
+        document.querySelector('#send').onclick = function(e) {
+            const inputDom = document.getElementById("messageInput");
+            const usernameDom = document.getElementById("usernameInput");
+            const message = inputDom.value;
+            const username = usernameDom.value || "Anonymous";
+            chatSocket.send(JSON.stringify({'message': message, 'username': username}));
+            inputDom.value = '';
+        };
+        
+    </script>
+</body>
+</html>
+
+
+
+
